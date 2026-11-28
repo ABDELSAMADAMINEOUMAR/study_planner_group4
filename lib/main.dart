@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 void main() {
   runApp(const MyApp());
 }
+
+// STATIC
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
@@ -14,6 +16,8 @@ class MyApp extends StatelessWidget {
     );
   }
 }
+
+// STATIC
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -22,20 +26,20 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  // LOGIC
+  // CONNECTION 1: will be loaded from the database in Phase 5
   List<Map<String, dynamic>> goals = [
     {'subject': 'Mathematics', 'hours': 10, 'done': false},
     {'subject': 'Physics', 'hours': 8, 'done': false},
     {'subject': 'Dart & Flutter', 'hours': 12, 'done': true},
-    {'subject': 'Coding', 'hours': 8, 'done': false},
-
   ];
-
   int get totalHours {
     return goals.fold(0, (sum, goal) => sum + (goal['hours'] as int));
   }
   int get completedCount {
     return goals.where((goal) => goal['done'] == true).length;
   }
+
   int get remainingCount {
     return goals.where((goal) => goal['done'] == false).length;
   }
@@ -49,18 +53,26 @@ class _HomeScreenState extends State<HomeScreen> {
       goals.removeAt(index);
     });
   }
-  void addSampleGoal() {
+  Future<void> openAddGoal() async {
+    Map<String, dynamic>? newGoal = await Navigator.push<Map<String, dynamic>>(
+      context,
+      MaterialPageRoute(builder: (context) => const AddGoalScreen()),
+    );
+
+    if (newGoal == null) {
+      return;
+    }
+
     setState(() {
-      goals.add({'subject': 'Sample goal', 'hours': 2, 'done': false});
+      goals.add(newGoal);
     });
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('My Study Planner')),
-
-      body: Column(
+      // STATIC
+      appBar: AppBar(title: const Text('My Study Planner'))       body: Column(
         children: [
           Row(
             children: [
@@ -69,8 +81,7 @@ class _HomeScreenState extends State<HomeScreen> {
               Expanded(child: StatCard(title: 'Remaining', value: '$remainingCount')),
             ],
           ),
-
-          const Padding(
+            const Padding(
             padding: EdgeInsets.all(16),
             child: Text(
               'My Goals',
@@ -78,7 +89,6 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
 
-          // LOGIC: empty message or the list
           Expanded(
             child: goals.isEmpty
                 ? const Center(child: Text('No goals yet. Tap + to add one.'))
@@ -118,13 +128,14 @@ class _HomeScreenState extends State<HomeScreen> {
 
       // STATIC
       floatingActionButton: FloatingActionButton(
-        onPressed: addSampleGoal,
+        onPressed: openAddGoal,
         child: const Icon(Icons.add),
       ),
     );
   }
 }
 
+// STATIC: one card, used three times
 class StatCard extends StatelessWidget {
   const StatCard({super.key, required this.title, required this.value});
 
@@ -142,6 +153,86 @@ class StatCard extends StatelessWidget {
             Text(
               value,
               style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// STATIC: the second screen, where the user types a new goal
+class AddGoalScreen extends StatefulWidget {
+  const AddGoalScreen({super.key});
+
+  @override
+  State<AddGoalScreen> createState() => _AddGoalScreenState();
+}
+
+class _AddGoalScreenState extends State<AddGoalScreen> {
+  final TextEditingController subjectController = TextEditingController();
+  final TextEditingController hoursController = TextEditingController();
+
+  String? subjectError;
+  String? hoursError;
+
+  @override
+  void dispose() {
+    subjectController.dispose();
+    hoursController.dispose();
+    super.dispose();
+  }
+
+  // LOGIC
+  void saveGoal() {
+    String subject = subjectController.text.trim();
+    int? hours = int.tryParse(hoursController.text.trim());
+
+    setState(() {
+      subjectError = subject.isEmpty ? 'Please enter a subject' : null;
+      hoursError = (hours == null || hours <= 0)
+          ? 'Please enter a number greater than 0'
+          : null;
+    });
+
+    if (subjectError != null || hoursError != null) {
+      return;
+    }
+
+    Navigator.pop(context, {'subject': subject, 'hours': hours, 'done': false});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      // STATIC
+      appBar: AppBar(title: const Text('Add Goal')),
+
+      // STATIC
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            TextField(
+              controller: subjectController,
+              decoration: InputDecoration(
+                labelText: 'Subject',
+                errorText: subjectError,
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: hoursController,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(
+                labelText: 'Hours',
+                errorText: hoursError,
+              ),
+            ),
+            const SizedBox(height: 24),
+            ElevatedButton(
+              onPressed: saveGoal,
+              child: const Text('Save'),
             ),
           ],
         ),
