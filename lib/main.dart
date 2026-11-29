@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'database_helper.dart' as dbHelper;
 
-void main() {
+// STATIC
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await dbHelper.initDatabase();
   runApp(const MyApp());
 }
 
@@ -27,32 +31,57 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   // LOGIC
-  // CONNECTION 1: will be loaded from the database in Phase 5
-  List<Map<String, dynamic>> goals = [
-    {'subject': 'Mathematics', 'hours': 10, 'done': false},
-    {'subject': 'Physics', 'hours': 8, 'done': false},
-    {'subject': 'Dart & Flutter', 'hours': 12, 'done': true},
-  ];
+  // CONNECTION 1: goals are loaded from the database in loadGoals()
+  List<Map<String, dynamic>> goals = [];
+
+  @override
+  void initState() {
+    super.initState();
+    loadGoals();
+  }
+
+  // LOGIC
+  Future<void> loadGoals() async {
+    List<Map<String, dynamic>> saved = await dbHelper.getGoals();
+    setState(() {
+      goals = saved;
+    });
+  }
+
+  // LOGIC
   int get totalHours {
     return goals.fold(0, (sum, goal) => sum + (goal['hours'] as int));
   }
+
+  // LOGIC
   int get completedCount {
     return goals.where((goal) => goal['done'] == true).length;
   }
 
+  // LOGIC
   int get remainingCount {
     return goals.where((goal) => goal['done'] == false).length;
   }
-  void toggleDone(int index) {
+
+  // LOGIC
+  // CONNECTION 2: the new done value is saved to the database first
+  Future<void> toggleDone(int index) async {
+    bool newValue = !goals[index]['done'];
+    await dbHelper.updateGoal(goals[index]['id'], newValue);
     setState(() {
-      goals[index]['done'] = !goals[index]['done'];
+      goals[index]['done'] = newValue;
     });
   }
-  void deleteGoal(int index) {
+
+  // LOGIC
+  Future<void> deleteGoal(int index) async {
+    await dbHelper.deleteGoal(goals[index]['id']);
     setState(() {
       goals.removeAt(index);
     });
   }
+
+  // LOGIC
   Future<void> openAddGoal() async {
     Map<String, dynamic>? newGoal = await Navigator.push<Map<String, dynamic>>(
       context,
@@ -63,6 +92,8 @@ class _HomeScreenState extends State<HomeScreen> {
       return;
     }
 
+    newGoal['id'] = await dbHelper.insertGoal(newGoal);
+
     setState(() {
       goals.add(newGoal);
     });
@@ -72,8 +103,12 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       // STATIC
-      appBar: AppBar(title: const Text('My Study Planner'))       body: Column(
+      appBar: AppBar(title: const Text('My Study Planner')),
+
+      // STATIC
+      body: Column(
         children: [
+          // STATIC: summary row
           Row(
             children: [
               Expanded(child: StatCard(title: 'Total hours', value: '$totalHours')),
@@ -81,7 +116,9 @@ class _HomeScreenState extends State<HomeScreen> {
               Expanded(child: StatCard(title: 'Remaining', value: '$remainingCount')),
             ],
           ),
-            const Padding(
+
+          // STATIC
+          const Padding(
             padding: EdgeInsets.all(16),
             child: Text(
               'My Goals',
@@ -89,12 +126,14 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
 
+          // LOGIC: empty message or the list
           Expanded(
             child: goals.isEmpty
                 ? const Center(child: Text('No goals yet. Tap + to add one.'))
                 : ListView.builder(
                     itemCount: goals.length,
                     itemBuilder: (context, index) {
+                      // LOGIC
                       Map<String, dynamic> goal = goals[index];
                       bool isDone = goal['done'];
 
