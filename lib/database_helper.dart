@@ -1,11 +1,17 @@
+﻿import 'package:flutter/foundation.dart';
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
+import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 
 // LOGIC
 late Database db;
 
 // LOGIC
 Future<void> initDatabase() async {
+  if (kIsWeb) {
+    databaseFactory = databaseFactoryFfiWeb;
+  }
+
   String path = join(await getDatabasesPath(), 'goals.db');
 
   db = await openDatabase(
