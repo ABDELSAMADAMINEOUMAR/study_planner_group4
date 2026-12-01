@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'database_helper.dart' as dbHelper;
 
-// STATIC
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Supabase.initialize(
@@ -12,7 +11,6 @@ void main() async {
   runApp(const MyApp());
 }
 
-// STATIC
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
@@ -25,7 +23,6 @@ class MyApp extends StatelessWidget {
   }
 }
 
-// STATIC
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -34,7 +31,6 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  // LOGIC
   List<Map<String, dynamic>> goals = [];
 
   @override
@@ -43,7 +39,6 @@ class _HomeScreenState extends State<HomeScreen> {
     loadGoals();
   }
 
-  // LOGIC
   Future<void> loadGoals() async {
     List<Map<String, dynamic>> saved = await dbHelper.getGoals();
     setState(() {
@@ -51,22 +46,18 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
-  // LOGIC
   int get totalHours {
     return goals.fold(0, (sum, goal) => sum + (goal['hours'] as int));
   }
 
-  // LOGIC
   int get completedCount {
     return goals.where((goal) => goal['done'] == true).length;
   }
 
-  // LOGIC
   int get remainingCount {
     return goals.where((goal) => goal['done'] == false).length;
   }
 
-  // LOGIC
   Future<void> toggleDone(int index) async {
     bool newValue = !goals[index]['done'];
     await dbHelper.updateGoal(goals[index]['id'], newValue);
@@ -75,7 +66,6 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
-  // LOGIC
   Future<void> deleteGoal(int index) async {
     await dbHelper.deleteGoal(goals[index]['id']);
     setState(() {
@@ -83,7 +73,6 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
-  // LOGIC
   Future<void> openAddGoal() async {
     Map<String, dynamic>? newGoal = await Navigator.push<Map<String, dynamic>>(
       context,
@@ -104,13 +93,10 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // STATIC
       appBar: AppBar(title: const Text('My Study Planner')),
 
-      // STATIC
       body: Column(
         children: [
-          // STATIC: summary row
           Row(
             children: [
               Expanded(child: StatCard(title: 'Total hours', value: '$totalHours')),
@@ -119,7 +105,6 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ),
 
-          // STATIC
           const Padding(
             padding: EdgeInsets.all(16),
             child: Text(
@@ -128,7 +113,6 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
 
-          // LOGIC: empty message or the list
           Expanded(
             child: goals.isEmpty
                 ? const Center(child: Text('No goals yet. Tap + to add one.'))
@@ -167,7 +151,6 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
 
-      // STATIC
       floatingActionButton: FloatingActionButton(
         onPressed: openAddGoal,
         child: const Icon(Icons.add),
@@ -176,7 +159,6 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-// STATIC: one card, used three times
 class StatCard extends StatelessWidget {
   const StatCard({super.key, required this.title, required this.value});
 
@@ -202,7 +184,6 @@ class StatCard extends StatelessWidget {
   }
 }
 
-// STATIC: the second screen, where the user types a new goal
 class AddGoalScreen extends StatefulWidget {
   const AddGoalScreen({super.key});
 
@@ -224,7 +205,7 @@ class _AddGoalScreenState extends State<AddGoalScreen> {
     super.dispose();
   }
 
-  // LOGIC
+  
   void saveGoal() {
     String subject = subjectController.text.trim();
     int? hours = int.tryParse(hoursController.text.trim());
@@ -246,10 +227,8 @@ class _AddGoalScreenState extends State<AddGoalScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // STATIC
       appBar: AppBar(title: const Text('Add Goal')),
 
-      // STATIC
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
