@@ -1,64 +1,30 @@
-﻿import 'package:flutter/foundation.dart';
-import 'package:path/path.dart';
-import 'package:sqflite/sqflite.dart';
-import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
+﻿import 'package:supabase_flutter/supabase_flutter.dart';
 
-// LOGIC
-late Database db;
+SupabaseClient get supabase => Supabase.instance.client;
 
-// LOGIC
-Future<void> initDatabase() async {
-  if (kIsWeb) {
-    databaseFactory = databaseFactoryFfiWeb;
-  }
-
-  String path = join(await getDatabasesPath(), 'goals.db');
-
-  db = await openDatabase(
-    path,
-    version: 1,
-    onCreate: (database, version) async {
-      await database.execute(
-        'CREATE TABLE goals (id INTEGER PRIMARY KEY AUTOINCREMENT, subject TEXT, hours INTEGER, done INTEGER)',
-      );
-    },
-  );
-}
-
-// LOGIC
 Future<int> insertGoal(Map<String, dynamic> goal) async {
-  return db.insert('goals', {
-    'subject': goal['subject'],
-    'hours': goal['hours'],
-    'done': goal['done'] ? 1 : 0,
-  });
+  final row = await supabase
+      .from('goals')
+      .insert({
+        'subject': goal['subject'],
+        'hours': goal['hours'],
+        'done': goal['done'],
+      })
+      .select()
+      .single();
+  return row['id'] as int;
 }
 
-// LOGIC
+
 Future<List<Map<String, dynamic>>> getGoals() async {
-  List<Map<String, dynamic>> rows = await db.query('goals');
-
-  return rows.map((row) {
-    return <String, dynamic>{
-      'id': row['id'],
-      'subject': row['subject'],
-      'hours': row['hours'],
-      'done': row['done'] == 1,
-    };
-  }).toList();
+  final rows = await supabase.from('goals').select().order('id');
+  return List<Map<String, dynamic>>.from(rows);
 }
 
-// LOGIC
 Future<void> updateGoal(int id, bool done) async {
-  await db.update(
-    'goals',
-    {'done': done ? 1 : 0},
-    where: 'id = ?',
-    whereArgs: [id],
-  );
+  await supabase.from('goals').update({'done': done}).eq('id', id);
 }
 
-// LOGIC
 Future<void> deleteGoal(int id) async {
-  await db.delete('goals', where: 'id = ?', whereArgs: [id]);
+  await supabase.from('goals').delete().eq('id', id);
 }

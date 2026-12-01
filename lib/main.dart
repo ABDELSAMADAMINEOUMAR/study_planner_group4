@@ -1,10 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'database_helper.dart' as dbHelper;
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await dbHelper.initDatabase();
+  await Supabase.initialize(
+    url: 'https://tcvsqypucaufvcfftwyc.supabase.co',
+    anonKey: 'sb_publishable_EdNwPoBy3_kVhj8N4cWJCg_88Lz6P71',
+  );
   runApp(const MyApp());
 }
+
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
@@ -32,6 +38,7 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     loadGoals();
   }
+
   Future<void> loadGoals() async {
     List<Map<String, dynamic>> saved = await dbHelper.getGoals();
     setState(() {
@@ -50,7 +57,7 @@ class _HomeScreenState extends State<HomeScreen> {
   int get remainingCount {
     return goals.where((goal) => goal['done'] == false).length;
   }
-// the new database is saved first
+
   Future<void> toggleDone(int index) async {
     bool newValue = !goals[index]['done'];
     await dbHelper.updateGoal(goals[index]['id'], newValue);
@@ -58,7 +65,6 @@ class _HomeScreenState extends State<HomeScreen> {
       goals[index]['done'] = newValue;
     });
   }
-
 
   Future<void> deleteGoal(int index) async {
     await dbHelper.deleteGoal(goals[index]['id']);
@@ -98,6 +104,7 @@ class _HomeScreenState extends State<HomeScreen> {
               Expanded(child: StatCard(title: 'Remaining', value: '$remainingCount')),
             ],
           ),
+
           const Padding(
             padding: EdgeInsets.all(16),
             child: Text(
@@ -105,6 +112,7 @@ class _HomeScreenState extends State<HomeScreen> {
               style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
             ),
           ),
+
           Expanded(
             child: goals.isEmpty
                 ? const Center(child: Text('No goals yet. Tap + to add one.'))
@@ -142,6 +150,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ],
       ),
+
       floatingActionButton: FloatingActionButton(
         onPressed: openAddGoal,
         child: const Icon(Icons.add),
@@ -196,7 +205,7 @@ class _AddGoalScreenState extends State<AddGoalScreen> {
     super.dispose();
   }
 
-  // LOGIC
+  
   void saveGoal() {
     String subject = subjectController.text.trim();
     int? hours = int.tryParse(hoursController.text.trim());
@@ -218,10 +227,8 @@ class _AddGoalScreenState extends State<AddGoalScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // STATIC
       appBar: AppBar(title: const Text('Add Goal')),
 
-      // STATIC
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
